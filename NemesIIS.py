@@ -7,15 +7,15 @@ Naive timestamps are treated as UTC. Protect reports as sensitive data.
 Exit 0 = completed without findings, 1 = review findings, 2 = input error.
 Only free functionality is distributed. No account or network required.
 """
-import hashlib
-import re
-from datetime import timezone
 import argparse
 import csv
+import hashlib
 import json
+import os
+import re
 import sys
-from datetime import datetime
 from collections import defaultdict
+from datetime import datetime, timezone
 
 CVE = "CVE-2026-142748"
 QUERIES = """
@@ -71,10 +71,10 @@ def rows(path, schema):
         if schema == INV and set(DESKTOP.split()).issubset(headers):
             schema = DESKTOP
         fields = schema.split()
-        if not set(fields).issubset(reader.fieldnames or []):
+        if not set(fields).issubset(headers):
             raise ValueError(f"{path} requires {schema}")
+        required = ["DeviceId", "DeviceName"] if schema == DESKTOP else fields
         for row in reader:
-            required = ["DeviceId", "DeviceName"] if schema == DESKTOP else fields
             if None in row or None in row.values() or any(not row[k].strip() for k in required):
                 raise ValueError(f"{path} incomplete row {reader.line_num}")
             yield {k: row[k].strip() for k in fields}
@@ -97,13 +97,14 @@ def analyze(inventory, events):
         worker = r["Worker"].lower()
         if worker not in ("w3wp.exe", "iisexpress.exe"):
             continue
-        if int(r["PID"]) <= 0 or r["Kind"] not in ("load", "process"):
+        pid = int(r["PID"])
+        if pid <= 0 or r["Kind"] not in ("load", "process"):
             raise ValueError("Invalid worker PID or event type")
         birth, time = [timestamp(r[k])
                        for k in ("Birth", "UTC")]
         if time < birth:
             raise ValueError("Event predates worker")
-        key = (r["DeviceId"], worker, int(r["PID"]), birth)
+        key = (r["DeviceId"], worker, pid, birth)
         groups[key].add((time, r["Kind"], r["FileName"].lower(), r["DeviceName"]))
     for (device, worker, pid, birth), records in groups.items():
         anchor = None
@@ -220,8 +221,7 @@ NOTICE = ("NO GUARANTEES. USE AT YOUR OWN RISK. Provided as is. "
           "Verify findings independently. Safelink-AI Community License 1.0 (--license).")
 
 
-def main():
-    print(NOTICE, file=sys.stderr)
+def argument_parser():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--version", action="version", version="NemesIIS Detective Community "+VERSION)
@@ -233,6 +233,22 @@ def main():
     p.add_argument("--hash", action="append", metavar="FILE", help="Compute SHA-256 (repeatable)")
     p.add_argument("--output", help="Create a new JSON report without overwriting an existing file")
     p.add_argument("--license", action="store_true", help="Print the full Community license and exit")
+    return p
+
+
+def write_report(report, output):
+    data = json.dumps(report, indent=2)
+    if not output:
+        print(data)
+        return
+    with open(output, "x", encoding="utf-8",
+              opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+        stream.write(data + "\n")
+
+
+def main():
+    print(NOTICE, file=sys.stderr)
+    p = argument_parser()
     args = p.parse_args()
     if args.license:
         print(LICENSE_TEXT, end="")
@@ -256,14 +272,7 @@ def main():
         report["inputs"] = inputs
         if args.hash:
             report["sha256"] = {path: digest(path) for path in args.hash}
-        data = json.dumps(report, indent=2)
-        if args.output:
-            import os
-            with open(args.output, "x", encoding="utf-8",
-                      opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
-                stream.write(data + "\n")
-        else:
-            print(data)
+        write_report(report, args.output)
         return 1 if report["findings"] else 0
     except (OSError, ValueError, OverflowError, csv.Error) as exc:
         p.error(str(exc))
