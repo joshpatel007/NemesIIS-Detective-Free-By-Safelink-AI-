@@ -1,0 +1,88 @@
+name: VirusTotal release evidence
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: vt-release-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      VT_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+    steps:
+      - name: Collect evidence for published assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]; then
+            echo "Unsupported release tag" >&2
+            exit 1
+          fi
+          cd "$(mktemp -d)"
+          gh release view "$TAG" --json isDraft,assets > release.json
+          jq -e '.isDraft == false' release.json >/dev/null
+          jq -n --arg tag "$TAG" --arg utc "$(date -u +%FT%TZ)" \
+            '{tag:$tag,recorded_utc:$utc,assets:[]}' > virustotal-evidence.json
+          asset_pattern='^NemesIIS-Community(-[A-Za-z0-9._-]+)?[.]exe$'
+          jq -r '.assets[].name' release.json | while IFS= read -r name; do
+            [[ "$name" =~ $asset_pattern ]] || continue
+            gh release download "$TAG" --pattern "$name"
+            digest=$(sha256sum "$name" | cut -d' ' -f1)
+            route=files
+            endpoint="https://www.virustotal.com/api/v3/$route"
+            report="https://www.virustotal.com/gui/file/$digest"
+            status=credentials-unavailable
+            analysis=""
+            statistics=null
+            if [[ -n "$VT_KEY" ]]; then
+              status=service-unavailable
+              code=$(curl -sS --max-time 30 -o response.json -w '%{http_code}' \
+                -H "x-apikey: $VT_KEY" "$endpoint/$digest") || code=000
+              if [[ "$code" == 200 ]]; then
+                status=report-available
+                statistics=$(jq -c '.data.attributes.last_analysis_stats // null' response.json)
+              elif [[ "$code" == 404 ]]; then
+                if [[ $(stat -c %s "$name") -gt 32000000 ]]; then
+                  status=manual-large-file-upload-needed
+                else
+                  code=$(curl -sS --max-time 120 -o response.json -w '%{http_code}' \
+                    -H "x-apikey: $VT_KEY" -F "file=@$name" "$endpoint") || code=000
+                  if [[ "$code" == 200 || "$code" == 201 || "$code" == 202 ]]; then
+                    analysis=$(jq -r '.data.id // empty' response.json)
+                    status=submitted-pending
+                    [[ -n "$analysis" ]] || status=response-missing-analysis-id
+                  else
+                    status="upload-unavailable-http-$code"
+                  fi
+                fi
+              else
+                status="lookup-unavailable-http-$code"
+              fi
+            fi
+            jq --arg name "$name" --arg digest "$digest" --arg status "$status" \
+              --arg report "$report" --arg analysis "$analysis" --argjson statistics "$statistics" \
+              '.assets += [{name:$name,sha256:$digest,status:$status,
+                report_url:($report | if length == 0 then null else . end),
+                analysis_id:($analysis | if length == 0 then null else . end),
+                verdict_counts:$statistics}]' virustotal-evidence.json > updated.json
+            mv updated.json virustotal-evidence.json
+          done
+          if ! jq -e '.assets | length > 0' virustotal-evidence.json >/dev/null; then
+            jq '.status = "no-eligible-release-binaries"' virustotal-evidence.json > updated.json
+            mv updated.json virustotal-evidence.json
+          fi
+          cat virustotal-evidence.json
+          gh release upload "$TAG" virustotal-evidence.json --clobber
