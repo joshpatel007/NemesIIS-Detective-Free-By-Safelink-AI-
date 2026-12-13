@@ -10,6 +10,18 @@ The packaged CLI provides the full terms through `--license`.
 
 The current public branch contains documentation and synthetic sample data. The v0.9.2 release provides an unsigned Windows x64 executable with the Python runtime included. A separate Python installation is unnecessary. See [release evidence](release-evidence/README.md) for the VirusTotal process.
 
+## Why use NemesIIS Community?
+
+Use Community when you already have IIS or Defender exports and need a repeatable way to identify records worth investigating. Inventory findings help you prioritize devices for a patch-status check. Event findings help you locate worker activity to corroborate in the original IIS and endpoint records. JSON output makes the same review usable from a terminal or script.
+
+## How the CLI works
+
+1. The CLI reads local files and validates the required CSV columns and row structure. Inventory review splits pipe-separated CVE identifiers and compares them with the tracked list, ignoring case.
+2. Event review groups IIS worker records by device ID, worker executable, PID, and worker start time. Including the start time keeps distinct worker instances separate when a PID is reused. The CLI deduplicates records within each group and sorts them by timestamp. A matching ASP.NET assembly load or a Visual Basic compiler event starts the review window. A subsequent child process that passes the process-name filter within 10 seconds yields a finding with both timestamps.
+3. File hashing reads the supplied file bytes to compute SHA-256 and adds the digest to the report. The CLI writes JSON to standard output or to a new file with `--output`. It returns exit code `0` for a report with no findings, `1` for a report with findings, and `2` for an input or output error.
+
+The event rule identifies records that share a worker instance and occur close together. Corroborate them against the original telemetry before attributing a child process to the earlier event. The Windows desktop edition has a separate timeline workflow for exports that already label alerts and child records.
+
 ## What NemesIIS Community does
 
 NemesIIS Community is a command-line tool for reviewing exported Microsoft IIS and Defender records on your own computer. Give it one or more local files and it produces a JSON report you can read in the terminal or save for later. It runs offline.
@@ -24,22 +36,23 @@ The tool reads files you already have. To review a live server or a Defender ten
 
 ## First run on Windows
 
-1. Download `NemesIIS-Community.exe`, `sample.csv` and `SHA256SUMS.txt` from the [v0.9.2 release](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases/tag/v0.9.2) into the same folder.
-2. Compare the output of `Get-FileHash .\NemesIIS-Community.exe` against the executable entry in `SHA256SUMS.txt` before running it.
-3. **Open PowerShell in that folder.** If you used the suggested location, run the following commands. Both filenames should appear in the directory listing.
+1. Download `NemesIIS-Community.exe`, `sample.csv` and `SHA256SUMS.txt` from the [v0.9.2 release](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases/tag/v0.9.2) into the same folder, such as `Downloads\NemesIIS`.
+2. **Open PowerShell in that folder.** If you used the example location, run the commands below. Compare the full SHA-256 digest for the executable against its entry in `SHA256SUMS.txt` before running it.
 
    ~~~powershell
    Set-Location "$env:USERPROFILE\Downloads\NemesIIS"
-   Get-ChildItem NemesIIS-Community.exe, sample.csv
+   Get-ChildItem NemesIIS-Community.exe, sample.csv, SHA256SUMS.txt
+   Get-FileHash -LiteralPath .\NemesIIS-Community.exe -Algorithm SHA256
+   Get-Content -LiteralPath .\SHA256SUMS.txt
    ~~~
 
-4. **Run the built-in checks.** Expect `12 synthetic tests passed`. The Community notice is printed separately to standard error.
+3. **Run the built-in checks.** Expect `12 synthetic tests passed`. The Community notice is printed separately to standard error.
 
    ~~~powershell
    .\NemesIIS-Community.exe --self-test
    ~~~
 
-5. **Analyze the sample and save a report.** Run each line in order so you can see the exit code before opening the report.
+4. **Analyze the sample and save a report.** Run each line in order so you can see the exit code before opening the report.
 
    ~~~powershell
    .\NemesIIS-Community.exe --inventory sample.csv --output sample-report.json
@@ -47,7 +60,7 @@ The tool reads files you already have. To review a live server or a Defender ten
    Get-Content sample-report.json
    ~~~
 
-6. **Read the result.** Expect `rows.inventory` to be `3` and one entry in `findings` for `a.example.test`. Exit code `1` means the report contains a finding. To repeat the command, use a new output filename. To print the report directly, leave out `--output sample-report.json`.
+5. **Read the result.** Expect `rows.inventory` to be `3` and one entry in `findings` for `a.example.test`. Exit code `1` means the report contains a finding. To repeat the command, use a new output filename. To print the report directly, leave out `--output sample-report.json`.
 
 Native Linux validation and packaging are pending.
 
