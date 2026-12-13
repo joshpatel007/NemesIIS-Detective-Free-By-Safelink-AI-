@@ -10,9 +10,14 @@ The packaged CLI provides the full terms through `--license`.
 
 The public repository includes the [Community Python script](NemesIIS.py), documentation, and synthetic sample data. The v0.9.2 release provides an unsigned Windows x64 executable with the Python runtime included. A separate Python installation is unnecessary. See [release evidence](release-evidence/README.md) for the VirusTotal process.
 
-## Why use NemesIIS Community?
+## Purpose and detection scope
 
-Use Community when you already have IIS or Defender exports and need a repeatable way to identify records worth investigating. Inventory findings help you prioritize devices for a patch-status check. Event findings help you locate worker activity to corroborate in the original IIS and endpoint records. JSON output makes the same review usable from a terminal or script.
+NemesIIS Community helps you review exported records for two questions.
+
+- **Which devices need a patch-status check?** The CLI flags inventory rows that already contain a tracked CVE identifier. Confirm applicability and patch status against the device’s servicing records.
+- **Which IIS worker activity needs investigation?** The CLI flags selected child-process records that occur within 10 seconds of a matching ASP.NET assembly load or Visual Basic compiler event in the same worker instance. This pattern can help surface possible unexpected process execution under IIS. Check the original IIS and endpoint records for context before attributing the activity to exploitation.
+
+The CLI reviews the files you supply. A report with no findings means the rules found no matches in those inputs. The separate SHA-256 option calculates a digest for file comparison.
 
 ## How the CLI works
 
