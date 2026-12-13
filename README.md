@@ -4,13 +4,15 @@
 
 **[Safelink-AI Community License 1.0](LICENSE)** applies to this distribution. Free for personal study, education and internal defensive use, including inside businesses. This is source-available software. Modification, redistribution, resale, embedding, hosted access and third-party assessment services require separate written permission, subject to the exceptions in the license.
 
-Run `python NemesIIS.py --license` to read the full terms offline.
+The packaged CLI provides the full terms through `--license`.
 
-**Safelink-AI | Python CLI 0.9.2**
+**Safelink-AI | Community CLI 0.9.2**
+
+The current public branch contains documentation and synthetic sample data. A packaged Community executable is pending. The walkthrough describes the interface for that packaged executable. See [release evidence](release-evidence/README.md) for the VirusTotal process.
 
 ## What NemesIIS Community does
 
-NemesIIS Community is a Python command-line tool for reviewing exported Microsoft IIS and Defender records on your own computer. Give it one or more local files and it produces a JSON report you can read in the terminal or save for later. It runs offline using the Python standard library.
+NemesIIS Community is a command-line tool for reviewing exported Microsoft IIS and Defender records on your own computer. Give it one or more local files and it produces a JSON report you can read in the terminal or save for later. It runs offline.
 
 | What you provide | What the tool does | What you get |
 | --- | --- | --- |
@@ -22,39 +24,39 @@ The tool reads files you already have. To review a live server or a Defender ten
 
 ## First run on Windows
 
-1. **Check that Python is installed.** Open PowerShell and run `python --version`. The tool requires Python 3.8 or newer. If Windows recognizes `py` instead, use `py -3` in the commands below.
-2. **Download the two release files.** From [v0.9.2](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases/tag/v0.9.2), save `NemesIIS.py` and `sample.csv` together in a folder such as `Downloads\NemesIIS`.
+1. When an executable is available on the [Releases page](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases), download it and `sample.csv` into the same folder. Check the release digest before running it.
+2. The examples below expect the executable to be named `NemesIIS-Community.exe`.
 3. **Open PowerShell in that folder.** If you used the suggested location, run the following commands. Both filenames should appear in the directory listing.
 
    ~~~powershell
    Set-Location "$env:USERPROFILE\Downloads\NemesIIS"
-   Get-ChildItem NemesIIS.py, sample.csv
+   Get-ChildItem NemesIIS-Community.exe, sample.csv
    ~~~
 
 4. **Run the built-in checks.** Expect `12 synthetic tests passed`. The Community notice is printed separately to standard error.
 
    ~~~powershell
-   python NemesIIS.py --self-test
+   .\NemesIIS-Community.exe --self-test
    ~~~
 
 5. **Analyze the sample and save a report.** Run each line in order so you can see the exit code before opening the report.
 
    ~~~powershell
-   python NemesIIS.py --inventory sample.csv --output sample-report.json
+   .\NemesIIS-Community.exe --inventory sample.csv --output sample-report.json
    $LASTEXITCODE
    Get-Content sample-report.json
    ~~~
 
 6. **Read the result.** Expect `rows.inventory` to be `3` and one entry in `findings` for `a.example.test`. Exit code `1` means the report contains a finding. To repeat the command, use a new output filename. To print the report directly, leave out `--output sample-report.json`.
 
-On Linux, open a terminal, use `cd` to enter the download folder, substitute `python3` for `python`, and run `echo $?` immediately after the analysis command to see its exit code. Use `cat sample-report.json` to read the saved report.
+Native Linux validation and packaging are pending.
 
 Once the sample works, you can run the same command with your own inventory file. For event correlation or file hashing, follow the examples below.
 
 ## Example 1. Review the supplied inventory
 
 ~~~powershell
-python NemesIIS.py --inventory sample.csv
+.\NemesIIS-Community.exe --inventory sample.csv
 $LASTEXITCODE
 ~~~
 
@@ -93,7 +95,7 @@ DeviceId,DeviceName,Kind,FileName,Worker,PID,Birth,UTC
 ~~~
 
 ~~~powershell
-python NemesIIS.py --events events.csv --output event-report.json
+.\NemesIIS-Community.exe --events events.csv --output event-report.json
 $LASTEXITCODE
 Get-Content event-report.json
 ~~~
@@ -115,7 +117,7 @@ The parser groups records by device, worker name, PID and worker birth time. The
 ## Example 3. Hash a file
 
 ~~~powershell
-python NemesIIS.py --hash sample.csv
+.\NemesIIS-Community.exe --hash sample.csv
 ~~~
 
 Expect exit code 0, empty `findings`, and a `sha256` object mapping `sample.csv` to a lowercase 64-character SHA-256 digest. The digest is computed from the file bytes, including line endings. Repeat `--hash FILE` to include multiple files.
@@ -130,7 +132,7 @@ You can combine `--inventory`, `--events` and `--hash` in one invocation. Legacy
 | 1 | The report contains findings to review. |
 | 2 | An input or usage error occurred, such as malformed CSV or an existing output filename. |
 
-Omit `--output` to print JSON to standard output. Supply a new filename to save the JSON report. Run `python NemesIIS.py --help` for the available flags.
+Omit `--output` to print JSON to standard output. Supply a new filename to save the JSON report. Run `.\NemesIIS-Community.exe --help` for the available flags.
 
 ## Limits and data handling
 
@@ -138,4 +140,4 @@ This edition reviews supplied records only. A match requires investigation. An e
 
 Keep real evidence and reports outside the repository. Use only synthetic data in issues or examples. Never submit credentials, tenant exports, case data or real host identifiers.
 
-Windows self-tests passed. Native Linux testing is pending.
+The Community 0.9.2 source self-tests passed on Windows before packaging.
