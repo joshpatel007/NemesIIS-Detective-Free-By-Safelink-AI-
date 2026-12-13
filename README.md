@@ -10,6 +10,45 @@ The packaged CLI provides the full terms through `--license`.
 
 The public repository includes the [Community Python script](NemesIIS.py), documentation, and synthetic sample data. The v0.9.2 release provides an unsigned Windows x64 executable with the Python runtime included. A separate Python installation is unnecessary. See [release evidence](release-evidence/README.md) for the VirusTotal process.
 
+## Run the packaged Windows executable
+
+Download these three files into the same folder, such as `Downloads\NemesIIS`.
+
+- [NemesIIS-Community.exe](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases/download/v0.9.2/NemesIIS-Community.exe) is the standalone Windows x64 CLI. Run it from PowerShell. It includes its Python runtime and requires no setup installer.
+- [sample.csv](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases/download/v0.9.2/sample.csv) is the sample inventory.
+- [SHA256SUMS.txt](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases/download/v0.9.2/SHA256SUMS.txt) contains the expected SHA-256 hashes.
+
+See the [v0.9.2 release notes and VirusTotal status](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases/tag/v0.9.2) for this executable.
+
+1. **Open PowerShell in that folder.** If you used the example location, run the commands below. Compare the full SHA-256 digest for the executable against its entry in `SHA256SUMS.txt` before running it.
+
+   ~~~powershell
+   Set-Location "$env:USERPROFILE\Downloads\NemesIIS"
+   Get-ChildItem NemesIIS-Community.exe, sample.csv, SHA256SUMS.txt
+   Get-FileHash -LiteralPath .\NemesIIS-Community.exe -Algorithm SHA256
+   Get-Content -LiteralPath .\SHA256SUMS.txt
+   ~~~
+
+2. **Run the built-in checks.** Expect `12 synthetic tests passed`. The Community notice is printed separately to standard error.
+
+   ~~~powershell
+   .\NemesIIS-Community.exe --self-test
+   ~~~
+
+3. **Analyze the sample and save a report.** Run each line in order so you can see the exit code before opening the report.
+
+   ~~~powershell
+   .\NemesIIS-Community.exe --inventory sample.csv --output sample-report.json
+   $LASTEXITCODE
+   Get-Content sample-report.json
+   ~~~
+
+4. **Read the result.** Expect `rows.inventory` to be `3` and one entry in `findings` for `a.example.test`. Exit code `1` means the report contains a finding. To repeat the command, use a new output filename. To print the report directly, leave out `--output sample-report.json`.
+
+Native Linux release validation and packaging are pending.
+
+Once the sample works, you can run the same command with your own inventory file. For event correlation or file hashing, follow the examples below.
+
 ## Purpose and detection scope
 
 NemesIIS Community helps you review exported records for two questions.
@@ -50,38 +89,6 @@ python NemesIIS.py --inventory sample.csv
 ~~~
 
 Expect 12 passing synthetic tests and one finding from the sample inventory. Use `py -3` on Windows or `python3` on Linux if that is how your Python installation is exposed. To run any example below from source, replace `.\NemesIIS-Community.exe` with `python NemesIIS.py`.
-
-## Run the packaged Windows executable
-
-1. Download `NemesIIS-Community.exe`, `sample.csv` and `SHA256SUMS.txt` from the [v0.9.2 release](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases/tag/v0.9.2) into the same folder, such as `Downloads\NemesIIS`.
-2. **Open PowerShell in that folder.** If you used the example location, run the commands below. Compare the full SHA-256 digest for the executable against its entry in `SHA256SUMS.txt` before running it.
-
-   ~~~powershell
-   Set-Location "$env:USERPROFILE\Downloads\NemesIIS"
-   Get-ChildItem NemesIIS-Community.exe, sample.csv, SHA256SUMS.txt
-   Get-FileHash -LiteralPath .\NemesIIS-Community.exe -Algorithm SHA256
-   Get-Content -LiteralPath .\SHA256SUMS.txt
-   ~~~
-
-3. **Run the built-in checks.** Expect `12 synthetic tests passed`. The Community notice is printed separately to standard error.
-
-   ~~~powershell
-   .\NemesIIS-Community.exe --self-test
-   ~~~
-
-4. **Analyze the sample and save a report.** Run each line in order so you can see the exit code before opening the report.
-
-   ~~~powershell
-   .\NemesIIS-Community.exe --inventory sample.csv --output sample-report.json
-   $LASTEXITCODE
-   Get-Content sample-report.json
-   ~~~
-
-5. **Read the result.** Expect `rows.inventory` to be `3` and one entry in `findings` for `a.example.test`. Exit code `1` means the report contains a finding. To repeat the command, use a new output filename. To print the report directly, leave out `--output sample-report.json`.
-
-Native Linux release validation and packaging are pending.
-
-Once the sample works, you can run the same command with your own inventory file. For event correlation or file hashing, follow the examples below.
 
 ## Example 1. Review the supplied inventory
 
