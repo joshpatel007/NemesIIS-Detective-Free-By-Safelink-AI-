@@ -1,5 +1,11 @@
 # NemesIIS Detective Community
 
+> **NO GUARANTEES. USE AT YOUR OWN RISK.** Provided as is, without warranty to the extent permitted by law. The tool may miss threats or flag benign activity. Preserve original evidence and independently verify findings before taking action.
+
+**[Safelink-AI Community License 1.0](LICENSE)** applies to this distribution. Free for personal study, education and internal defensive use, including inside businesses. This is source-available software. Modification, redistribution, resale, embedding, hosted access and third-party assessment services require separate written permission, subject to the exceptions in the license.
+
+Run `python NemesIIS.py --license` to read the full terms offline.
+
 **Safelink-AI | Python CLI 0.9.1**
 
 Review exported IIS-related inventory and event records offline. The script reads local files and writes JSON. It requires Python 3.8 or later and uses the standard library. No account, installer or API key is required.

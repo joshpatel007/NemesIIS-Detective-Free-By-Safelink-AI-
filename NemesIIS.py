@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""NemesIIS Detective Community 0.9.1 by Safelink-AI | Python 3.8+
+"""NemesIIS Detective Community 0.9.2 by Safelink-AI | Python 3.8+
+NO GUARANTEES. USE AT YOUR OWN RISK. See --license for full terms.
 Offline review of UTF-8 Defender exports or desktop inventory CSV.
 Use --queries to display the legacy query templates. No tenant access.
 Naive timestamps are treated as UTC. Protect reports as sensitive data.
@@ -37,7 +38,7 @@ EV = "DeviceId DeviceName Kind FileName Worker PID Birth UTC"
 IGNORE = set("csc.exe cvtres.exe conhost.exe werfault.exe wermgr.exe".split())
 
 
-VERSION = "0.9.1"
+VERSION = "0.9.2"
 TRACKED = (CVE, "CVE-2026-145705", "CVE-2026-105519")
 DESKTOP = "DeviceName IP WebEvidence CveId LastSeen DeviceId"
 
@@ -152,7 +153,75 @@ def test():
     print("12 synthetic tests passed")
 
 
+# Embed the terms so that a single-file download remains self-contained.
+LICENSE_TEXT = """Safelink-AI Community License 1.0
+NemesIIS Detective Community
+
+Copyright 2026 the respective copyright holders. All rights reserved
+except as expressly granted below. Safelink-AI is the project publisher.
+This is a proprietary, source-available license.
+
+1. Scope and permission
+
+This license applies to the Community software, documentation and examples
+distributed with this notice. Each rights holder grants you a worldwide,
+nonexclusive, royalty-free, nontransferable license to download, inspect,
+make necessary internal copies of and run the unmodified Community edition
+for personal study, education and your own internal defensive operations.
+Businesses may use it internally without charge. Employees may run it on
+behalf of their organization within this scope. Only analyze systems and
+data you are authorized to assess. Keep this license and all notices intact.
+
+2. Reserved rights
+
+Without separate written permission from the applicable rights holders,
+you may not modify the software, distribute copies, sublicense, sell, rent,
+rebrand, embed it in another product, make it available as a hosted service,
+or use it to provide assessments or managed services to third parties.
+No trademark license or right to claim endorsement is granted.
+This license does not restrict rights that cannot be waived under applicable
+law or rights independently granted by GitHub's terms to view and fork
+public repositories on GitHub. Third-party materials retain their own terms.
+You retain your rights in your input data. You may use and share generated
+reports, subject to confidentiality, privacy and other applicable obligations.
+That permission does not authorize providing the services restricted above.
+
+3. No guarantees. Use at your own risk.
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE AND
+DOCUMENTATION ARE PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTIES
+OR GUARANTEES OF ANY KIND, EXPRESS, IMPLIED OR STATUTORY, INCLUDING
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NON-INFRINGEMENT,
+ACCURACY, COMPLETENESS, SECURITY AND UNINTERRUPTED OPERATION.
+
+Results may contain false positives and false negatives. No result proves
+a system is safe, patched, uncompromised or compliant. Independently verify
+findings before acting. Preserve originals, use working copies and maintain
+backups. No support, fixes or updates are promised.
+
+4. Limitation of liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDERS,
+CONTRIBUTORS AND PUBLISHER SHALL NOT BE LIABLE FOR DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, CONSEQUENTIAL OR EXEMPLARY DAMAGES ARISING FROM USE
+OF OR INABILITY TO USE THE MATERIALS, INCLUDING DATA LOSS, MISSED DETECTIONS,
+BUSINESS INTERRUPTION AND LOST PROFITS, UNDER ANY THEORY OF LIABILITY,
+EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES. NOTHING IN THESE TERMS
+EXCLUDES OR LIMITS LIABILITY THAT CANNOT LAWFULLY BE EXCLUDED OR LIMITED.
+
+5. Termination
+
+Permission under this license ends if you breach its terms. Stop using the
+materials and remove copies held under this grant, except where retention
+is required by law. The rights reservations, warranty disclaimer and
+liability limitations survive termination.
+"""
+NOTICE = ("NO GUARANTEES. USE AT YOUR OWN RISK. Provided as is. "
+          "Verify findings independently. Safelink-AI Community License 1.0 (--license).")
+
+
 def main():
+    print(NOTICE, file=sys.stderr)
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--version", action="version", version="NemesIIS Detective Community "+VERSION)
@@ -163,7 +232,11 @@ def main():
     p.add_argument("--inventory", help="CSV with " + INV + " or " + DESKTOP)
     p.add_argument("--hash", action="append", metavar="FILE", help="Compute SHA-256 (repeatable)")
     p.add_argument("--output", help="Create a new JSON report without overwriting an existing file")
+    p.add_argument("--license", action="store_true", help="Print the full Community license and exit")
     args = p.parse_args()
+    if args.license:
+        print(LICENSE_TEXT, end="")
+        return 0
     inputs = [k for k in ("inventory", "events", "hash") if getattr(args, k)]
     if args.queries or args.self_test:
         if inputs or args.output:
