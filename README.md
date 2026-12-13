@@ -8,7 +8,7 @@ The packaged CLI provides the full terms through `--license`.
 
 **Safelink-AI | Community CLI 0.9.2**
 
-The current public branch contains documentation and synthetic sample data. A packaged Community executable is pending. The walkthrough describes the interface for that packaged executable. See [release evidence](release-evidence/README.md) for the VirusTotal process.
+The current public branch contains documentation and synthetic sample data. The v0.9.2 release provides an unsigned Windows x64 executable with the Python runtime included. A separate Python installation is unnecessary. See [release evidence](release-evidence/README.md) for the VirusTotal process.
 
 ## What NemesIIS Community does
 
@@ -24,8 +24,8 @@ The tool reads files you already have. To review a live server or a Defender ten
 
 ## First run on Windows
 
-1. When an executable is available on the [Releases page](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases), download it and `sample.csv` into the same folder. Check the release digest before running it.
-2. The examples below expect the executable to be named `NemesIIS-Community.exe`.
+1. Download `NemesIIS-Community.exe`, `sample.csv` and `SHA256SUMS.txt` from the [v0.9.2 release](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases/tag/v0.9.2) into the same folder.
+2. Compare the output of `Get-FileHash .\NemesIIS-Community.exe` against the executable entry in `SHA256SUMS.txt` before running it.
 3. **Open PowerShell in that folder.** If you used the suggested location, run the following commands. Both filenames should appear in the directory listing.
 
    ~~~powershell
