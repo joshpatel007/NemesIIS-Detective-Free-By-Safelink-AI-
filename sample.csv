@@ -1,0 +1,4 @@
+DeviceName,IP,WebEvidence,CveId,LastSeen,DeviceId
+a.example.test,192.0.2.1,w3wp.exe,CVE-2026-142748,synthetic,1
+b.example.test,192.0.2.10,nginx.exe,,synthetic,2
+other.test,2001:db8::1,,,synthetic,3
