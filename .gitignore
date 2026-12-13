@@ -1,0 +1,6 @@
+# Only explicitly approved Community distribution files are tracked.
+*
+!.gitignore
+!README.md
+!NemesIIS.py
+!sample.csv
