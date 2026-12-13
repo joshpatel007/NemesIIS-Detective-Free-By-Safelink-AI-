@@ -8,7 +8,7 @@ The packaged CLI provides the full terms through `--license`.
 
 **Safelink-AI | Community CLI 0.9.2**
 
-The current public branch contains documentation and synthetic sample data. The v0.9.2 release provides an unsigned Windows x64 executable with the Python runtime included. A separate Python installation is unnecessary. See [release evidence](release-evidence/README.md) for the VirusTotal process.
+The public repository includes the [Community Python script](NemesIIS.py), documentation, and synthetic sample data. The v0.9.2 release provides an unsigned Windows x64 executable with the Python runtime included. A separate Python installation is unnecessary. See [release evidence](release-evidence/README.md) for the VirusTotal process.
 
 ## Why use NemesIIS Community?
 
@@ -34,7 +34,19 @@ NemesIIS Community is a command-line tool for reviewing exported Microsoft IIS a
 
 The tool reads files you already have. To review a live server or a Defender tenant, first export the records you want to analyze. Treat a finding as a lead to check against the original records. An empty `findings` list cannot establish that a server is patched or safe.
 
-## First run on Windows
+## Run the Python script
+
+Download [NemesIIS.py](NemesIIS.py) and [sample.csv](sample.csv) into the same folder. Open a terminal there and use Python 3.8 or newer. The script uses the Python standard library.
+
+~~~powershell
+python NemesIIS.py --license
+python NemesIIS.py --self-test
+python NemesIIS.py --inventory sample.csv
+~~~
+
+Expect 12 passing synthetic tests and one finding from the sample inventory. Use `py -3` on Windows or `python3` on Linux if that is how your Python installation is exposed. To run any example below from source, replace `.\NemesIIS-Community.exe` with `python NemesIIS.py`.
+
+## Run the packaged Windows executable
 
 1. Download `NemesIIS-Community.exe`, `sample.csv` and `SHA256SUMS.txt` from the [v0.9.2 release](https://github.com/joshpatel007/NemesIIS-Detective-Free-By-Safelink-AI-/releases/tag/v0.9.2) into the same folder, such as `Downloads\NemesIIS`.
 2. **Open PowerShell in that folder.** If you used the example location, run the commands below. Compare the full SHA-256 digest for the executable against its entry in `SHA256SUMS.txt` before running it.
@@ -62,7 +74,7 @@ The tool reads files you already have. To review a live server or a Defender ten
 
 5. **Read the result.** Expect `rows.inventory` to be `3` and one entry in `findings` for `a.example.test`. Exit code `1` means the report contains a finding. To repeat the command, use a new output filename. To print the report directly, leave out `--output sample-report.json`.
 
-Native Linux validation and packaging are pending.
+Native Linux release validation and packaging are pending.
 
 Once the sample works, you can run the same command with your own inventory file. For event correlation or file hashing, follow the examples below.
 
