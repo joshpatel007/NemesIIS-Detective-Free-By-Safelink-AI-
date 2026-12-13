@@ -4,6 +4,8 @@ For every published version, review the exact downloadable binaries. Compute SHA
 
 Submit the approved public Community executable to standard VirusTotal. Upload only the public release executable. Keep source, keys, tenant data and customer evidence out of submissions.
 
+The **VirusTotal release evidence** GitHub Actions workflow runs on publication and can be started manually with a published tag. Configure the repository Actions secret `VIRUSTOTAL_API_KEY` for standard VirusTotal. The job records missing credentials, unsupported or absent assets, HTTP errors, submitted analyses and available report counts in the release JSON. Rerun after analysis completes to refresh the result. Files larger than 32 MB require manual submission. The workflow downloads release binaries without executing them.
+
 Attach `virustotal-evidence.json` to the GitHub release and keep a copy under `release-evidence/<tag>/virustotal-evidence.json` if a tracked record is needed. Use one entry per final artifact. Record the date, SHA-256, scan status and report link or analysis ID. After the scan completes, record the verdict counts when the service supplies them. Private links require access to the scanning account. Where credentials, service access or a supported binary are unavailable, record the actual status and update the evidence when a report is available.
 
 ```json
